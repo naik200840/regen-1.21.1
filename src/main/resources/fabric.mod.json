@@ -1,0 +1,19 @@
+{
+  "schemaVersion": 1,
+  "id": "regen",
+  "version": "${version}",
+  "name": "Regen",
+  "description": "Regeneration and limb damage mechanics.",
+  "environment": "*",
+  "entrypoints": {
+    "main": ["com.example.regen.Regen"],
+    "client": ["com.example.regen.client.RegenClient"]
+  },
+  "mixins": [{ "config": "regen.limbs.mixins.json", "environment": "client" }],
+  "depends": {
+    "fabricloader": ">=0.16.0",
+    "minecraft": "~1.21.1",
+    "java": ">=21",
+    "fabric-api": "*"
+  }
+}
