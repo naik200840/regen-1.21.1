@@ -4,8 +4,7 @@
   "compatibilityLevel": "JAVA_21",
   "client": [
     "PlayerModelMixin",
-    "HandMixin",
-    "ModelAccessor"
+    "HandMixin"
   ],
   "injectors": {
     "defaultRequire": 1
