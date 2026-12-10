@@ -43,28 +43,10 @@ public abstract class PlayerModelMixin {
             }
         }
 
-        // Та же анимация, что в версии 26.3:
-        // при потере обеих ног всё тело плавно ложится лицом вниз,
-        // затем персонаж опирается на руки и ползёт.
+        // Поворот всего персонажа выполняется на PoseStack в AgeableListModelMixin.
+        // Здесь не двигаем позиции частей модели вручную: это ломает иерархию модели.
+        PlayerModelPoseState.set(model, id);
         float k = Limbs.lying(id);
-        // В 1.21.1 у Model нет root()/поля root: преобразуем все
-        // верхнеуровневые части PlayerModel так, как если бы они были
-        // дочерними элементами общего корня.
-        float angle = k * (float) (Math.PI / 2.0);
-        float cos = (float) Math.cos(angle);
-        float sin = (float) Math.sin(angle);
-        ModelPart[] allParts = {
-                model.head, model.hat, model.body, model.jacket,
-                model.rightArm, model.leftArm, model.rightLeg, model.leftLeg,
-                model.rightSleeve, model.leftSleeve, model.rightPants, model.leftPants
-        };
-        for (ModelPart part : allParts) {
-            float oldY = part.y;
-            float oldZ = part.z;
-            part.y = oldY * cos - oldZ * sin + 22.0F * k;
-            part.z = oldY * sin + oldZ * cos - 6.0F * k;
-            part.xRot += angle;
-        }
 
         // Руки поднимаются во время перехода в лежачее положение.
         if (k > 0.0F && k < 1.0F) {
