@@ -16,23 +16,51 @@ public abstract class PlayerModelMixin {
     private void regen$limbs(LivingEntity entity, float limbSwing, float limbSwingAmount,
                              float ageInTicks, float netHeadYaw, float headPitch, CallbackInfo ci) {
         if (!(entity instanceof Player player)) return;
+
         PlayerModel<?> model = (PlayerModel<?>) (Object) this;
-        ModelPart[] parts = {model.rightArm, model.leftArm, model.rightLeg, model.leftLeg};
-        for (int i = 0; i < parts.length; i++) {
-            float pulse = Limbs.growthPulse(player.getId(), i);
+        int id = player.getId();
+
+        // В 1.21.1 внешние слои скина — отдельные ModelPart,
+        // поэтому масштабируем их вместе с соответствующими конечностями.
+        ModelPart[][] limbParts = {
+                {model.rightArm, model.rightSleeve},
+                {model.leftArm, model.leftSleeve},
+                {model.rightLeg, model.rightPants},
+                {model.leftLeg, model.leftPants}
+        };
+
+        for (int i = 0; i < limbParts.length; i++) {
+            float pulse = Limbs.growthPulse(id, i);
             float thickness = 1.0F + pulse * 0.045F;
-            parts[i].xScale = thickness;
-            parts[i].yScale = Limbs.scale(player.getId(), i);
-            parts[i].zScale = thickness;
-            if (pulse != 0.0F) parts[i].zRot += pulse * 0.035F;
+            float length = Limbs.scale(id, i);
+            for (ModelPart part : limbParts[i]) {
+                part.xScale = thickness;
+                part.yScale = length;
+                part.zScale = thickness;
+            }
+            if (pulse != 0.0F) {
+                limbParts[i][0].zRot += pulse * 0.035F;
+            }
         }
 
-        float lying = Limbs.lying(player.getId());
-        if (lying > 0.0F && lying < 1.0F) {
-            float push = (float) Math.sin(Math.PI * lying);
+        // Та же анимация, что в версии 26.3:
+        // при потере обеих ног всё тело плавно ложится лицом вниз,
+        // затем персонаж опирается на руки и ползёт.
+        float k = Limbs.lying(id);
+        ModelPart root = model.root();
+        root.xRot = k * (float) (Math.PI / 2.0);
+        root.y = 22.0F * k;
+        root.z = -6.0F * k;
+
+        // Руки поднимаются во время перехода в лежачее положение.
+        if (k > 0.0F && k < 1.0F) {
+            float push = (float) Math.sin(Math.PI * k);
             model.rightArm.xRot -= 1.4F * push;
             model.leftArm.xRot -= 1.4F * push;
-        } else if (lying >= 1.0F) {
+        }
+
+        // В лежачем положении руки работают как при ползании.
+        if (k >= 1.0F) {
             float swing = (float) Math.sin(limbSwing * 0.6F)
                     * Math.min(1.0F, limbSwingAmount * 4.0F) * 0.7F;
             model.rightArm.xRot = -2.5F + swing;
