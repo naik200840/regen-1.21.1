@@ -2,6 +2,12 @@
   "required": true,
   "package": "com.example.regen.client.limbs",
   "compatibilityLevel": "JAVA_21",
-  "client": ["PlayerModelMixin", "HandMixin"],
-  "injectors": { "defaultRequire": 1 }
+  "client": [
+    "PlayerModelMixin",
+    "HandMixin",
+    "ModelAccessor"
+  ],
+  "injectors": {
+    "defaultRequire": 1
+  }
 }

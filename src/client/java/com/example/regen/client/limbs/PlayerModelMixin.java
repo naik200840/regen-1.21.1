@@ -47,7 +47,7 @@ public abstract class PlayerModelMixin {
         // при потере обеих ног всё тело плавно ложится лицом вниз,
         // затем персонаж опирается на руки и ползёт.
         float k = Limbs.lying(id);
-        ModelPart root = model.root();
+        ModelPart root = ((ModelAccessor) (Object) model).regen$getRoot();
         root.xRot = k * (float) (Math.PI / 2.0);
         root.y = 22.0F * k;
         root.z = -6.0F * k;
